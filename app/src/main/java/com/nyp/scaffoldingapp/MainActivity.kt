@@ -54,6 +54,7 @@ import com.nyp.scaffoldingapp.ui.theme.GlassBackground
 import com.nyp.scaffoldingapp.ui.theme.ScaffoldingTheme
 import com.nyp.scaffoldingapp.ui.theme.glassSurface
 import androidx.compose.foundation.isSystemInDarkTheme
+import kotlinx.coroutines.selects.select
 
 
 /** Preserved four-tab navigation from the original MainActivity. */
@@ -94,8 +95,27 @@ private fun defaultDarkMode(context: Context): Boolean =
 fun AppScaffold(darkMode: Boolean, onToggleTheme: () -> Unit) {
     var selectedTab by rememberSaveable { mutableStateOf(Tab.PAGE1) }
     val stateHolder = rememberSaveableStateHolder()
-    BackHandler(enabled = selectedTab != Tab.PAGE1) {
-        selectedTab = Tab.PAGE1
+    var navigationHistory by rememberSaveable {mutableStateOf(arrayListOf<String>())}
+
+
+    fun navigateTo(tab : Tab) {
+        if (tab == selectedTab)
+        {
+            return
+        }
+        navigationHistory = ArrayList(navigationHistory).apply {
+            add(selectedTab.name)
+        }
+        selectedTab = tab
+    }
+
+    BackHandler(enabled = navigationHistory.isNotEmpty()) {
+        val previousTab = navigationHistory.last()
+
+        navigationHistory = ArrayList(navigationHistory).apply() {
+            removeAt(lastIndex)
+        }
+        selectedTab = Tab.valueOf(previousTab)
     }
     GlassBackground {
         Scaffold(
@@ -113,7 +133,7 @@ fun AppScaffold(darkMode: Boolean, onToggleTheme: () -> Unit) {
                             animationSpec = tween(250), label = "tabTint"
                         )
                         Column(
-                            Modifier.weight(1f).clip(CircleShape).clickable { selectedTab = tab }
+                            Modifier.weight(1f).clip(CircleShape).clickable { navigateTo(tab) }
                                 .padding(vertical = 4.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {

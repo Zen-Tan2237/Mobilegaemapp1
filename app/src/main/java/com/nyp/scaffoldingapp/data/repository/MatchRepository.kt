@@ -60,11 +60,11 @@ class ApiMatchRepository : MatchRepository {
             matches.add(
                 FootballMatch(
                     id = obj.getString("id"),
-                    league = obj.getString("league"),
-                    homeTeam = obj.getString("homeTeam"),
-                    awayTeam = obj.getString("awayTeam"),
+                    league = obj.optString("league", "league not specified"),
+                    homeTeam = obj.optString("homeTeam", "Home team not found"),
+                    awayTeam = obj.optString("awayTeam", "Away team not found"),
                     kickOffMillis = kickOffMillis,
-                    venue = obj.getString("venue")
+                    venue = obj.optString("venue", "Venue TBC"),
                 )
             )
         }

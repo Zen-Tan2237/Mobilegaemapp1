@@ -12,6 +12,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.mutableStateOf
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import org.json.JSONException
 
 // The possible states of the statistics page
 sealed interface StatsUiState {
@@ -69,11 +72,23 @@ class StatsViewModel : ViewModel() {
 
             } catch (e: CancellationException) {
                 throw e
+            }
+            catch (e: Exception) {
+                val message = when (e) {
+                    is SocketTimeoutException ->
+                        "Connection timed out. Please try again."
 
-            } catch (e: Exception) {
-                _state.value = StatsUiState.Failed(
-                    "Unable to load player stats. Check your connection."
-                )
+                    is UnknownHostException ->
+                        "Unable to connect. Check your internet connection."
+
+                    is JSONException ->
+                        "Unable to read match data."
+
+                    else ->
+                        "Unable to load matches. Please try again."
+                }
+
+                _state.value = StatsUiState.Failed(message)
             }
         }
     }

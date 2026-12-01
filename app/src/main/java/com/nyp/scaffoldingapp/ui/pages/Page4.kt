@@ -30,16 +30,20 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Button
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.style.TextAlign
 import com.nyp.scaffoldingapp.utils.shortTeamName
 import com.nyp.scaffoldingapp.utils.rollChance
 import com.nyp.scaffoldingapp.ui.components.FilterDropdown
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 
 
 @Composable
 fun Page4(
     modifier: Modifier = Modifier,
-    vm: HighlightsViewModel = viewModel()) {
+    vm: HighlightsViewModel = viewModel()
+)
+{
     val state by vm.state.collectAsState()
 
     DisposableEffect(vm) {
@@ -114,67 +118,73 @@ fun Page4(
             )
         }
         Spacer(Modifier.height(12.dp))
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                start = 12.dp, end = 12.dp, bottom = 16.dp
-            ),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            when (val current = state)
-            {
-                MatchListUiState.Loading -> {
-                    item {
-                        Box(modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(32.dp),
-                            contentAlignment = Alignment.Center
-                        )
-                        {
-                            CircularProgressIndicator()
-                        }
-                    }
-                }
-
-                is MatchListUiState.Failed -> {
-                    item{
-                        Column(
-                            modifier = Modifier
+        PullToRefreshBox(isRefreshing = state is MatchListUiState.Loading,
+            onRefresh = {vm.load()},
+            modifier = Modifier.fillMaxWidth()
+        )
+        {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    start = 12.dp, end = 12.dp, bottom = 16.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                when (val current = state)
+                {
+                    MatchListUiState.Loading -> {
+                        item {
+                            Box(modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        )
-                        {
-                            Text(current.message,
-                                modifier = Modifier.padding(12.dp),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 24.sp,
-                                letterSpacing = (-0.8).sp
+                                .padding(32.dp),
+                                contentAlignment = Alignment.Center
                             )
-
-                            Button(onClick = {vm.load()}) {
-                                Text("Retry")
+                            {
+                                CircularProgressIndicator()
                             }
                         }
                     }
-                }
 
-                is MatchListUiState.Ready -> {
-                    if (shownResults.isEmpty()){
+                    is MatchListUiState.Failed -> {
                         item{
-                            Text("No Highlights found",
-                                modifier = Modifier.padding(12.dp),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 32.sp,
-                                letterSpacing = (-0.8).sp
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
                             )
+                            {
+                                Text(current.message,
+                                    modifier = Modifier.padding(12.dp),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 24.sp,
+                                    letterSpacing = (-0.8).sp
+                                )
+
+                                Button(onClick = {vm.load()}) {
+                                    Text("Retry")
+                                }
+                            }
                         }
                     }
-                    else {
-                        items(shownResults, key = {it.id}) { match ->
-                            MatchHighlightsCard(match)
+
+                    is MatchListUiState.Ready -> {
+                        if (shownResults.isEmpty()){
+                            item{
+                                Text("No Highlights found",
+                                    modifier = Modifier.padding(12.dp),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 32.sp,
+                                    letterSpacing = (-0.8).sp
+                                )
+                            }
+                        }
+                        else {
+                            items(shownResults, key = {it.id}) { match ->
+                                MatchHighlightsCard(match)
+                            }
                         }
                     }
                 }
@@ -242,16 +252,30 @@ fun MatchHighlightsCard(match : MatchHighlights){
 
                 )
                 Spacer(Modifier.width(12.dp))
-                Text(
-                    text = "${match.homeScore} - ${match.awayScore}",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    softWrap = false,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    letterSpacing = (-0.8).sp,
-                    fontSize = 28.sp
-                )
+                if (match.homeScore != -1 || match.awayScore != -1) {
+                    Text(
+                        text = "${match.homeScore} - ${match.awayScore}",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        softWrap = false,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        letterSpacing = (-0.8).sp,
+                        fontSize = 28.sp
+                    )
+                }
+                else{
+                    Text(
+                        text = "Scores not found",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        softWrap = false,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        letterSpacing = (-0.8).sp,
+                        fontSize = 14.sp
+                    )
+                }
                 Spacer(Modifier.width(12.dp))
                 Text(
                     text = shortTeamName(match.awayTeam),
@@ -276,7 +300,20 @@ fun MatchHighlightsCard(match : MatchHighlights){
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 5.dp)
             )
-            WatchHighlightsButton(match.highlightURL)
+            if (match.highlightURL != "NO_DESC") {
+                WatchHighlightsButton(match.highlightURL)
+            }
+            else{
+                Text("No highlight available",
+                    modifier = Modifier.padding(horizontal = 10.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Normal,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    letterSpacing = (-0.8).sp,
+                    fontSize = 14.sp
+                )
+                Spacer(Modifier.height(5.dp))
+            }
         }
     }
 }
@@ -287,17 +324,9 @@ fun WatchHighlightsButton(highlightUrl: String) {
 
     Button(
         onClick = {
-            // Rickroll easter egg
-            // NOT FUNCTIONALLY WRONG!!! ITS JUST AN EASTER EGG
-            val url = if (rollChance(2)){
-                "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
-            }
-            else{
-                highlightUrl
-            }
             ExternalURLHelper.openURL(
                 context = context,
-                url = url
+                url = highlightUrl
             )
         },
         enabled = highlightUrl.isNotBlank()

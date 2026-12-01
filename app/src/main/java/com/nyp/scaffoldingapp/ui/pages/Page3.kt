@@ -39,9 +39,12 @@ import com.nyp.scaffoldingapp.utils.shortTeamName
 import com.nyp.scaffoldingapp.ui.components.FilterDropdown
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.HorizontalDivider
+import com.nyp.scaffoldingapp.ui.components.FilterDropdown
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 
 @Composable
-fun  Page3(modifier: Modifier = Modifier, vm: ScheduleViewModel = viewModel()) {
+fun Page3(modifier: Modifier = Modifier, vm: ScheduleViewModel = viewModel())
+{
     val pageHorizontalPadding = 12.dp
     val state by vm.state.collectAsState()
 
@@ -117,64 +120,72 @@ fun  Page3(modifier: Modifier = Modifier, vm: ScheduleViewModel = viewModel()) {
             )
         }
         Spacer(Modifier.height(12.dp))
+        PullToRefreshBox(
+            isRefreshing = state is MatchListUiState.Loading,
+            onRefresh = {vm.load()},
+            modifier = Modifier.fillMaxWidth()
 
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                start = 12.dp, end = 12.dp, bottom = 16.dp
-            ),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            when (val current  = state) {
-                MatchListUiState.Loading -> {
-                    item {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(32.dp),
-                            contentAlignment = Alignment.Center
-                        )
-                        {
-                            CircularProgressIndicator()
-                        }
-                    }
-                }
-
-                is MatchListUiState.Failed -> {
-                    item{
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        )
-                        {
-                            Text(current.message,
-                                modifier = Modifier.padding(12.dp),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 24.sp,
-                                letterSpacing = (-0.8).sp
+        )
+        {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    start = 12.dp, end = 12.dp, bottom = 16.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            )
+            {
+                when (val current  = state) {
+                    MatchListUiState.Loading -> {
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(32.dp),
+                                contentAlignment = Alignment.Center
                             )
-
-                            Button(onClick = {vm.load()}){
-                                Text("Retry")
+                            {
+                                CircularProgressIndicator()
                             }
                         }
                     }
-                }
 
-                is MatchListUiState.Ready -> {
-                    if (shownMatches.isEmpty()){
-                        item {
-                            Text("No Matches Found",
-                                modifier = Modifier.padding(16.dp))
+                    is MatchListUiState.Failed -> {
+                        item{
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            )
+                            {
+                                Text(current.message,
+                                    modifier = Modifier.padding(12.dp),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 24.sp,
+                                    letterSpacing = (-0.8).sp
+                                )
+
+                                Button(onClick = {vm.load()}){
+                                    Text("Retry")
+                                }
+                            }
                         }
                     }
-                    else
-                    {
-                        items(shownMatches, key = {it.id}) { match ->
-                            MatchFixtureCard(match)
+
+                    is MatchListUiState.Ready -> {
+                        if (shownMatches.isEmpty()){
+                            item {
+                                Text("No Matches Found",
+                                    modifier = Modifier.padding(16.dp))
+                            }
+                        }
+                        else
+                        {
+                            items(shownMatches, key = {it.id}) { match ->
+                                MatchFixtureCard(match)
+                            }
                         }
                     }
                 }

@@ -46,8 +46,7 @@ class ApiHighlightsRepository : HighlightsRepository {
 		private const val ENDPOINT = "https://pu31cc.mockapi.dog/Highlights"
 	}
 
-	override suspend fun getMatchesFromLast10Days():
-			List<MatchHighlights> {
+	override suspend fun getMatchesFromLast10Days(): List<MatchHighlights> {
 
 		val array = ApiHelper.getArray(ENDPOINT)
 		val matches = mutableListOf<MatchHighlights>()
@@ -69,14 +68,14 @@ class ApiHighlightsRepository : HighlightsRepository {
 			matches.add(
 				MatchHighlights(
 					id = obj.getString("id"),
-					league = obj.getString("league"),
-					homeTeam = obj.getString("homeTeam"),
-					awayTeam = obj.getString("awayTeam"),
-					homeScore = obj.getInt("homeScore"),
-					awayScore = obj.getInt("awayScore"),
+					league = obj.optString("league", "League not specified"),
+					homeTeam = obj.optString("homeTeam", "Home team not found"),
+					awayTeam = obj.optString("awayTeam" , "Away team not found"),
+					homeScore = obj.optInt("homeScore", -1),
+					awayScore = obj.optInt("awayScore", -1),
 					dateMillis = dateMillis,
 					description = obj.optString("description", "No description available"),
-					highlightURL = obj.getString("highlightURL")
+					highlightURL = obj.optString("highlightURL", "NO_DESC")
 				)
 			)
 		}

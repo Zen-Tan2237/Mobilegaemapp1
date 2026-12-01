@@ -10,6 +10,9 @@ import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import org.json.JSONException
 
 
 // The possible states of the standings page
@@ -74,11 +77,23 @@ class StandingsViewModel : ViewModel() {
 
             } catch (e: CancellationException) {
                 throw e
+            }
+            catch (e: Exception) {
+                val message = when (e) {
+                    is SocketTimeoutException ->
+                        "Connection timed out. Please try again."
 
-            } catch (e: Exception) {
-                _state.value = StandingsUiState.Failed(
-                    "Unable to load standings. Check your internet connection."
-                )
+                    is UnknownHostException ->
+                        "Unable to connect. Check your internet connection."
+
+                    is JSONException ->
+                        "Unable to read match data."
+
+                    else ->
+                        "Unable to load matches. Please try again."
+                }
+
+                _state.value = StandingsUiState.Failed(message)
             }
         }
     }
