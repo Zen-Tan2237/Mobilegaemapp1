@@ -85,7 +85,7 @@ class StatsViewModel : ViewModel() {
                         "Unable to read match data."
 
                     else ->
-                        "Unable to load matches. Please try again."
+                        "Unable to load player stats. Please try again."
                 }
 
                 _state.value = StatsUiState.Failed(message)

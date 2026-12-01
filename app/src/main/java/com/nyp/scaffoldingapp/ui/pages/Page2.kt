@@ -134,7 +134,10 @@ fun Page2(
                     .orEmpty()
 
                 if (players.isEmpty()) {
-                    Text("No players found")
+                    Text(
+                        "No stats available for this league and category.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
 
                 } else {
                     LazyColumn(
