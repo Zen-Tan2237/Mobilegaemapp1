@@ -36,6 +36,9 @@ abstract class MatchListViewModel<T>(private val fetchMatches: suspend () -> Lis
 	}
 
 	fun load() {
+		if (request?.isActive == true)
+			return
+
 		request?.cancel()
 
 		request = viewModelScope.launch {
