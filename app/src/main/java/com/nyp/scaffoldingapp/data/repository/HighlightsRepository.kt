@@ -43,7 +43,7 @@ class DemoHighlightsRepository : HighlightsRepository
 class ApiHighlightsRepository : HighlightsRepository {
 
 	companion object {
-		private const val ENDPOINT = "https://pu31cc.mockapi.dog/Highlights"
+		private const val ENDPOINT = "https://z01f5r.mockapi.dog/Highlights"
 	}
 
 	override suspend fun getMatchesFromLast10Days(): List<MatchHighlights> {
