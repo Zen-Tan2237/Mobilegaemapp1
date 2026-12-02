@@ -40,7 +40,7 @@ class DemoMatchRepository : MatchRepository {
 class ApiMatchRepository : MatchRepository {
 
     companion object {
-        private const val ENDPOINT = "https://z01f5r.mockapi.dog/Highlights"
+        private const val ENDPOINT = "https://z01f5r.mockapi.dog/Fixtures"
     }
 
     override suspend fun getUpcomingMatches(): List<FootballMatch> {
