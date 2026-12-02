@@ -90,7 +90,7 @@ class StandingsViewModel : ViewModel() {
                         "Unable to read match data."
 
                     else ->
-                        "Unable to load matches. Please try again."
+                        "Unable to load table. Please try again."
                 }
 
                 _state.value = StandingsUiState.Failed(message)

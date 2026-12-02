@@ -6,6 +6,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import org.json.JSONException
 
 data class PlayerStat(
     val name: String,
@@ -46,11 +47,15 @@ object StatsApi {
                     "ligue1"
                 )
 
+                if (leagueKeys.none { json.optJSONObject(it) != null }) {
+                    throw JSONException("No league data found")
+                }
+
                 val allLeagues = mutableMapOf<String, Map<String, List<PlayerStat>>>()
 
                 for (league in leagueKeys) {
 
-                    val leagueJson = json.getJSONObject(league)
+                    val leagueJson = json.optJSONObject(league)
 
                     allLeagues[league] = mapOf(
                         "goals" to readPlayers(leagueJson, "goals"),
@@ -71,26 +76,37 @@ object StatsApi {
         }
 
     // Convert JSON into a list of players
-    private fun readPlayers(
-        json: JSONObject,
-        category: String
-    ): List<PlayerStat> {
+    private fun readPlayers(json: JSONObject?, category: String)
+    : List<PlayerStat> {
 
-        val array = json.getJSONArray(category)
+        // Return an empty list if the category is missing
+        val array = json?.optJSONArray(category) ?: return emptyList()
         val players = mutableListOf<PlayerStat>()
 
         for (i in 0 until array.length()) {
-            val player = array.getJSONObject(i)
+
+            val player = array.optJSONObject(i) ?: continue
+
+            val name = player.optString("name").trim()
+            val club = player.optString("club").trim()
+            val value = player.optInt("value", -1)
+
+            // Skip players with missing information
+            if (name.isBlank() || club.isBlank() || player.isNull("name") || player.isNull("club") || value < 0) {
+                continue
+            }
 
             players.add(
                 PlayerStat(
-                    name = player.getString("name"),
-                    club = player.getString("club"),
-                    value = player.getInt("value")
+                    name = name,
+                    club = club,
+                    value = value
                 )
             )
+
         }
 
         return players.sortedByDescending { it.value }.take(20)
     }
+
 }

@@ -5,6 +5,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import org.json.JSONArray
 
 data class Team(
     val name: String,
@@ -40,11 +41,19 @@ object StandingsApi {
             val keys = listOf("premierLeague", "laLiga", "serieA", "bundesliga", "ligue1")
 
             for (key in keys) {
-                val array = json.getJSONArray(key)
+                val array = json.optJSONArray(key) ?: JSONArray()
                 val teams = mutableListOf<Team>()
 
                 for (i in 0 until array.length()) {
-                    val obj = array.getJSONObject(i)
+                    val obj = array.optJSONObject(i) ?: continue
+
+                    val requiredFields = listOf(
+                        "name", "wins", "draws", "losses", "goalsFor", "goalsAgainst"
+                    )
+
+                    if (requiredFields.any { !obj.has(it) || obj.isNull(it) }) {
+                        continue
+                    }
 
                     teams.add(
                         Team(
