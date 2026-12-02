@@ -180,8 +180,9 @@ AI assistance covered the following parts of the project:
 
 - **Page 1:** Suggestions and code examples for league selection, club searching, input validation, ViewModel integration and table styling (OpenAI, 2026).
 - **Page 2:** Suggestions and code examples for displaying multiple leagues and statistics categories, API parsing and error handling (OpenAI, 2026).
-- **Page 3:** Suggestions on UI Layout (OpenAI, 2026).
-- **Page 4:** Suggestions on UI Layout (OpenAI, 2026).
+- **Page 3:** Suggestions on UI Layout (OpenAI, 2026), code examples for data models and filtering.
+- **Page 4:** Suggestions on UI Layout (OpenAI, 2026), code examples for data models and filtering.
+- **App Theming:** Suggestions on code examples for styling. The theme is inspired by iOS "Liquid Glass" theme, AI used in analysing its style.
 - **API data:** Generated JSON datasets for football standings, player statistics, match fixtures and match hightlights (OpenAI, 2026).
 - **General development:** Explanations of coroutines, StateFlow, ViewModels, handling exceptions and debugging Android Studio errors (OpenAI, 2026).
 - **Documentation:** Assistance drafting and organising this README (OpenAI, 2026).
