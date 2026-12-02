@@ -95,7 +95,10 @@ fun Page1(
             isError = searchError != null,
             supportingText = {
                 if (searchError != null) {
-                    Text(searchError)
+                    Text(
+                        text = searchError,
+                        color = MaterialTheme.colorScheme.error
+                    )
                 }
             }
         )
@@ -200,8 +203,10 @@ fun Page1(
             }
 
             is StandingsUiState.Failed -> {
-
-                Text(current.message)
+                Text(
+                    text = current.message,
+                    color = MaterialTheme.colorScheme.error
+                )
 
                 Spacer(Modifier.height(12.dp))
 
@@ -217,8 +222,10 @@ fun Page1(
                 val teams = current.leagues[vm.selectedLeague].orEmpty()
 
                 if (teams.isEmpty()) {
-
-                    Text("No standings available")
+                    Text(
+                        text = "No clubs found",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
 
                     Button(onClick = { vm.load() }) {
                         Text("Retry")
@@ -232,7 +239,10 @@ fun Page1(
                     }
 
                     if (visibleTeams.isEmpty()) {
-                        Text("No clubs found")
+                        Text(
+                            text = "No clubs found",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
 
                     // Display the standings table

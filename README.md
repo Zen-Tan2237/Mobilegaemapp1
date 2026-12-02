@@ -1,65 +1,204 @@
-# scaffolding_app — the starting point
+# European Football Companion App
 
-**DX1234 Mobile Game Programming · AY2026 S2**
+**DX1234 Mobile Game Programming — Assignment 1**  
+AY2026 Semester 2
 
-The skeleton handed out in Week 2. It builds, runs, and does almost nothing —
-which is the point. It gives you a project that already works so your first
-week is spent writing your app, not fighting Gradle.
+## Project Overview
 
-## What is here
+European Football Companion is an Android application developed using Kotlin and Jetpack Compose.
 
-| | |
-|---|---|
-| A `NavigationBar` with four tabs | `MainActivity.kt` |
-| Tab icons as PNG images | `res/drawable-*dpi/` — see [`ICONS.md`](ICONS.md) |
-| Pages 1–3 | `ui/pages/Pages123.kt` — placeholders |
-| Page 4 | `ui/pages/Page4.kt` — a START button that is **not connected** |
-| Material 3 theme | `ui/theme/` |
+The app provides football league standings, player statistics, match fixtures and match highlights. Users can access all four sections through a bottom navigation bar.
 
-## What is deliberately missing
+## App Features
 
-Everything you are marked on:
+### Page 1 — League Tables
 
-- No network call, no coroutines, no loading or error states *(Weeks 5–6)*
-- No list, no reusable row component *(Week 4)*
-- No input, no validation *(Week 6)*
-- No animation *(Week 4)*
-- **The START button on Page 4 does nothing** *(Week 9)*
+Displays the 2025/26 standings for five European football leagues:
 
-## The START button
+- Premier League
+- La Liga
+- Serie A
+- Bundesliga
+- Ligue 1
 
-It is a `TODO`, on purpose.
+Users can search for clubs across all five leagues. Selecting a search result automatically switches to the correct league and displays the club's standings.
 
-Wiring it to a LibGDX Activity is Assignment 2, and it is taught in the
-**Week 9** session — launching an Activity for a result, getting a value
-back, what to do when there isn't one, and the lifecycle trap that leaks on
-the second launch.
+The search field also includes input validation.
 
-Work from those slides rather than guessing. The reference build is
-`generic_app_minigame`.
+### Page 2 — Player Statistics
 
-## Build
+Displays player statistics for the same five leagues.
+
+The available categories are:
+
+- Goals
+- Assists
+- Yellow Cards
+- Red Cards
+
+Users can switch between leagues and categories to view the corresponding player rankings.
+
+### Page 3 — Fixtures
+
+Displays football fixtures with match information such as the teams, date, kick-off time and venue.
+
+Users can filter fixtures by league and date.
+
+### Page 4 — Match Highlights
+
+Displays football match highlights with league and date filtering.
+
+Users can open available highlight links. When highlight information is unavailable, the app displays a suitable message.
+
+## Technical Features
+
+### Navigation and UI
+
+- Four sections accessible through persistent bottom navigation
+- Animated transitions between pages
+- Light and dark theme support
+- Reusable UI components and glass-style surfaces
+- Saved navigation and selection state
+
+### Networking
+
+- Football data fetched from web APIs
+- Kotlin coroutines and Dispatchers.IO for background networking
+- ViewModels and StateFlow for managing UI state
+- Connection and read timeouts
+- Loading, success and failure states
+- Retry buttons for failed requests
+- Error messages for connection, timeout and JSON parsing problems
+- Handling of missing or incomplete API data
+
+### User Input
+
+Page 1 includes a club search field with validation while typing. Search results are displayed beneath the field.
+
+## Technologies Used
+
+- Kotlin
+- Jetpack Compose
+- Android Studio
+- Material Design 3
+- ViewModel and StateFlow
+- Kotlin Coroutines
+- HttpURLConnection
+- MockAPI Dog
+- Git and GitHub
+
+## How to Build and Run
+
+1. Open the project folder in Android Studio.
+2. Wait for Gradle to finish syncing.
+3. Select an Android emulator or physical device running Android 13 or newer.
+4. Ensure the device has an Internet connection.
+5. Click **Run** to build and launch the application.
+6. Use the bottom navigation bar to switch between Tables, Stats, Fixtures and Highlights.
+
+Alternatively, with a device connected, the debug build can be installed using Gradle:
 
 ```bash
 ./gradlew installDebug
 ```
 
-## Two things already done right
+On Windows Command Prompt:
 
-Worth understanding before you change them:
-
-**`rememberSaveable`, not `remember`** — the selected tab survives a rotation.
-Assignment 1 is marked with a rotation.
-
-**`Scaffold`'s padding is applied** — ignore it and your content hides behind
-the navigation bar. This is the most common Week 4 bug.
-
-## First thing to do
-
-```bash
-git init
-git add .
-git commit -m "scaffold builds and runs"
+```bat
+gradlew.bat installDebug
 ```
 
-Your commit history is marked. Start it today.
+An Internet connection is needed to retrieve football data. The app displays an error message and a Retry button when a request fails.
+
+## Team Contributions
+
+The project was developed by two team members.
+
+Andreigo:
+- Implemented league standings and player statistics
+- Added five-league selection
+- Developed global club search and input validation
+- Implemented API fetching and JSON parsing
+- Added ViewModel state management, error handling and partial-data handling
+- Worked on UI styling and testing for his pages
+
+Zen:
+- Implemented match fixtures and highlights
+- Developed league and date filtering
+- Created reusable match cards and UI components
+- Worked on data handling, shared theming and animations
+- Added resilience features and testing
+
+Both members collaborated on app integration and debugging.
+
+**Both members' full names and admin numbers must be recorded in this section before submission.** The contributions should also be checked together to ensure they accurately describe the work completed.
+
+## Screenshots
+
+### Page 1 — League Tables - By Andreigo
+
+![League Tables](screenshots/page1.png)
+
+### Page 2 — Player Statistics - By Andreigo
+
+![Player Statistics](screenshots/page2.png)
+
+### Page 3 — Fixtures - By Zen
+
+![Fixtures](screenshots/page3.png)
+
+### Page 4 — Match Highlights - By Zen
+
+![Match Highlights](screenshots/page4.png)
+
+## Error Handling and Testing Evidence
+
+The following screenshots demonstrate the app's handling of different conditions.
+
+### Input Validation
+
+![Input Validation](screenshots/page1.png)
+
+### Network Failure
+
+![Network Failure](screenshots/page1.png)
+
+### Connection Timeout
+
+![Connection Timeout](screenshots/page1.png)
+
+### Empty or Unavailable Data
+
+![Empty Data](screenshots/empty_data.png)
+
+Additional screenshots or recordings may demonstrate scrolling, page transitions and dark mode.
+
+Only tested states should be documented as successfully handled.
+
+## Generative AI Acknowledgement
+
+OpenAI ChatGPT was used to assist with development, debugging and understanding Kotlin and Jetpack Compose concepts.
+
+AI assistance covered the following parts of the project:
+
+- **Page 1:** Suggestions and code examples for league selection, club searching, input validation, ViewModel integration and table styling (OpenAI, 2026).
+- **Page 2:** Suggestions and code examples for displaying multiple leagues and statistics categories, API parsing and error handling (OpenAI, 2026).
+- **API data:** Assistance preparing JSON datasets for football standings and player statistics (OpenAI, 2026).
+- **General development:** Explanations of coroutines, StateFlow, ViewModels, handling exceptions and debugging Android Studio errors (OpenAI, 2026).
+- **Documentation:** Assistance drafting and organising this README (OpenAI, 2026).
+
+AI-generated content was used as development assistance and requires review and verification. Both developers are responsible for understanding and testing the final implementation.
+
+### AI Reference
+
+OpenAI. (2026). *ChatGPT: European Football Companion App development assistance* [Generative AI conversation]. Retrieved 2 December 2026, from https://chatgpt.com/
+
+Specific AI-assisted code, ideas and generated data used in the submission should be identified and cited according to NYP's Gen AI acknowledgement requirements.
+
+## Version Control
+
+Git and GitHub were used to track development progress.
+
+The repository includes commits documenting feature implementation, API integration, UI updates and bug fixes.
+
+The complete `.git` directory is included with the submitted project so the development history can be reviewed.

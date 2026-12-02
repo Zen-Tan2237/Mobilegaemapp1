@@ -104,8 +104,15 @@ fun Page2(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text("Player")
-            Text(tabs[selectedTab])
+            Text(
+                text = "Player",
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            Text(
+                text = tabs[selectedTab],
+                color = MaterialTheme.colorScheme.onSurface
+            )
         }
 
         HorizontalDivider()
@@ -118,7 +125,10 @@ fun Page2(
             }
 
             is StatsUiState.Failed -> {
-                Text(current.message)
+                Text(
+                    text = current.message,
+                    color = MaterialTheme.colorScheme.error
+                )
 
                 Spacer(Modifier.height(12.dp))
 
