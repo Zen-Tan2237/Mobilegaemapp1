@@ -120,7 +120,7 @@ Andreigo:
 - Developed global club search and input validation
 - Implemented API fetching and JSON parsing
 - Added ViewModel state management, error handling and partial-data handling
-- Worked on UI styling and testing for his pages
+- Worked on UI styling and testing for his own individual pages
 
 Zen:
 - Implemented match fixtures and highlights
@@ -128,6 +128,7 @@ Zen:
 - Created reusable match cards and UI components
 - Worked on data handling, shared theming and animations
 - Added resilience features and testing
+- Worked on UI styling and testing for his own individual pages
 
 Both members collaborated on app integration and debugging.
 
@@ -157,23 +158,19 @@ The following screenshots demonstrate the app's handling of different conditions
 
 ### Input Validation
 
-![Input Validation](screenshots/page1.png)
+![Input Validation](screenshots/input_validation.png)
 
 ### Network Failure
 
-![Network Failure](screenshots/page1.png)
+![Network Failure](screenshots/network_failure.png)
 
 ### Connection Timeout
 
-![Connection Timeout](screenshots/page1.png)
+![Connection Timeout](screenshots/timeout.png)
 
 ### Empty or Unavailable Data
 
 ![Empty Data](screenshots/empty_data.png)
-
-Additional screenshots or recordings may demonstrate scrolling, page transitions and dark mode.
-
-Only tested states should be documented as successfully handled.
 
 ## Generative AI Acknowledgement
 
@@ -183,7 +180,9 @@ AI assistance covered the following parts of the project:
 
 - **Page 1:** Suggestions and code examples for league selection, club searching, input validation, ViewModel integration and table styling (OpenAI, 2026).
 - **Page 2:** Suggestions and code examples for displaying multiple leagues and statistics categories, API parsing and error handling (OpenAI, 2026).
-- **API data:** Assistance preparing JSON datasets for football standings and player statistics (OpenAI, 2026).
+- **Page 3:** Suggestions on UI Layout (OpenAI, 2026).
+- **Page 4:** Suggestions on UI Layout (OpenAI, 2026).
+- **API data:** Generated JSON datasets for football standings, player statistics, match fixtures and match hightlights (OpenAI, 2026).
 - **General development:** Explanations of coroutines, StateFlow, ViewModels, handling exceptions and debugging Android Studio errors (OpenAI, 2026).
 - **Documentation:** Assistance drafting and organising this README (OpenAI, 2026).
 
