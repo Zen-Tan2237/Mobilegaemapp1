@@ -134,15 +134,6 @@ fun Page3(modifier: Modifier = Modifier, vm: ScheduleViewModel = viewModel(facto
             letterSpacing = (-0.8).sp,
         )
         Spacer(Modifier.height(12.dp))
-        Text(
-            "Upcoming Fixtures",
-            modifier = Modifier.padding(horizontal = pageHorizontalPadding),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Normal,
-            color = MaterialTheme.colorScheme.onBackground,
-            letterSpacing = (-0.8).sp,
-        )
-        Spacer(Modifier.height(12.dp))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
