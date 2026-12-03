@@ -43,11 +43,16 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import com.nyp.scaffoldingapp.ui.components.WatchlistSelector
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.Icon
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material3.OutlinedButton
+import com.nyp.scaffoldingapp.utils.CalendarHelper
 
 @Composable
 fun Page3(modifier: Modifier = Modifier, vm: ScheduleViewModel = viewModel(factory = ScheduleViewModel.Factory))
@@ -259,6 +264,35 @@ fun Page3(modifier: Modifier = Modifier, vm: ScheduleViewModel = viewModel(facto
 }
 
 @Composable
+fun AddToCalendarButton(match: FootballMatch) {
+
+    val context = LocalContext.current
+
+    OutlinedButton(
+        onClick = {
+            CalendarHelper.addEvent(
+                context = context,
+                title = "${match.homeTeam} vs ${match.awayTeam}",
+                description = "${match.league} football match",
+                location = match.venue,
+                startTime = match.kickOffMillis
+            )
+        },
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Icon(
+            imageVector = Icons.Default.DateRange,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp)
+        )
+
+        Spacer(Modifier.width(8.dp))
+
+        Text("Add to Calendar")
+    }
+}
+
+@Composable
 fun MatchFixtureCard(match: FootballMatch, isSaved : Boolean, onToggleWatchlist: () -> Unit) {
 
     val date = SimpleDateFormat(
@@ -375,6 +409,8 @@ fun MatchFixtureCard(match: FootballMatch, isSaved : Boolean, onToggleWatchlist:
             letterSpacing = (-0.8).sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+
+        AddToCalendarButton(match)
     }
 }
 
@@ -399,3 +435,4 @@ private fun matchesDateFilter(timeMillis: Long, selection: String): Boolean {
 }
 
 private fun formatDate(timeMillis: Long, pattern: String) : String = SimpleDateFormat(pattern, Locale.UK).format(Date(timeMillis))
+
