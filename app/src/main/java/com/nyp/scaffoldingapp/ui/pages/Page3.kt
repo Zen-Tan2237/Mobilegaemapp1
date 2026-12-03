@@ -167,10 +167,6 @@ fun Page3(modifier: Modifier = Modifier, vm: ScheduleViewModel = viewModel(facto
             onSelected = {watchlistOnly = it},
             modifier = Modifier.padding(horizontal = pageHorizontalPadding)
         )
-        Text("Watchlist only: $watchlistOnly")
-        Text("Saved IDs: $watchlist")
-        Text("Total matches: ${matches.size}")
-        Text("Filtered matches: ${shownMatches.size}")
         Spacer(Modifier.height(12.dp))
         PullToRefreshBox(
             isRefreshing = state is MatchListUiState.Loading,
