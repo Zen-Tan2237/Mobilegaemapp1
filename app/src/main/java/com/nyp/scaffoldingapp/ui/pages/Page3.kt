@@ -39,14 +39,27 @@ import com.nyp.scaffoldingapp.utils.shortTeamName
 import com.nyp.scaffoldingapp.ui.components.FilterDropdown
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.HorizontalDivider
-import com.nyp.scaffoldingapp.ui.components.FilterDropdown
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import com.nyp.scaffoldingapp.ui.components.WatchlistSelector
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material3.Icon
 
 @Composable
-fun Page3(modifier: Modifier = Modifier, vm: ScheduleViewModel = viewModel())
+fun Page3(modifier: Modifier = Modifier, vm: ScheduleViewModel = viewModel(factory = ScheduleViewModel.Factory))
 {
     val pageHorizontalPadding = 12.dp
     val state by vm.state.collectAsState()
+    val watchlist by vm.watchlist.collectAsState()
+
+    var watchlistOnly by rememberSaveable()
+    {
+        mutableStateOf(false)
+    }
 
     DisposableEffect(vm) {
         vm.resumeIfNeeded()
@@ -68,11 +81,39 @@ fun Page3(modifier: Modifier = Modifier, vm: ScheduleViewModel = viewModel())
     var selectedLeague by rememberSaveable { mutableStateOf("All leagues") }
     var selectedDate by rememberSaveable { mutableStateOf("All dates") }
 
+    /*
     val shownMatches = remember(matches, selectedLeague, selectedDate) {
         matches.filter { match ->
-            (selectedLeague == "All leagues" || match.league == selectedLeague) &&
-                    matchesDateFilter(match.kickOffMillis, selectedDate)
+            val leagueMatches =
+                selectedLeague == "All leagues" ||
+                match.league == selectedLeague
+
+            val dateMatches = matchesDateFilter(
+                match.kickOffMillis,
+                selectedDate
+            )
+            val watchlistMatches = !watchlistOnly || match.id in watchlist
+
+            leagueMatches && dateMatches && watchlistMatches
         }
+    }
+    */
+
+    val shownMatches = matches.filter { match ->
+
+        val leagueMatches =
+            selectedLeague == "All leagues" ||
+                    match.league == selectedLeague
+
+        val dateMatches = matchesDateFilter(
+            match.kickOffMillis,
+            selectedDate
+        )
+
+        val watchlistMatches =
+            !watchlistOnly || match.id in watchlist
+
+        leagueMatches && dateMatches && watchlistMatches
     }
 
     Column(Modifier
@@ -119,6 +160,17 @@ fun Page3(modifier: Modifier = Modifier, vm: ScheduleViewModel = viewModel())
                 modifier = Modifier.weight(1f)
             )
         }
+        Spacer(Modifier.height(12.dp))
+        WatchlistSelector(
+            watchlistOnly = watchlistOnly,
+            watchlistCount = watchlist.size,
+            onSelected = {watchlistOnly = it},
+            modifier = Modifier.padding(horizontal = pageHorizontalPadding)
+        )
+        Text("Watchlist only: $watchlistOnly")
+        Text("Saved IDs: $watchlist")
+        Text("Total matches: ${matches.size}")
+        Text("Filtered matches: ${shownMatches.size}")
         Spacer(Modifier.height(12.dp))
         PullToRefreshBox(
             isRefreshing = state is MatchListUiState.Loading,
@@ -177,14 +229,30 @@ fun Page3(modifier: Modifier = Modifier, vm: ScheduleViewModel = viewModel())
                     is MatchListUiState.Ready -> {
                         if (shownMatches.isEmpty()){
                             item {
-                                Text("No Matches Found",
-                                    modifier = Modifier.padding(16.dp))
+                                Text(text = when {
+                                    watchlistOnly && watchlist.isEmpty() -> "Your watchlist is empty. Star a fixture to save it."
+                                    watchlistOnly -> "No saved matches match your filters."
+                                    else ->
+                                        "No matches found"
+                                },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(16.dp),
+
+                                    textAlign = TextAlign.Center
+                                )
                             }
                         }
                         else
                         {
-                            items(shownMatches, key = {it.id}) { match ->
-                                MatchFixtureCard(match)
+                            items(shownMatches, key = { it.id }) { match ->
+                                MatchFixtureCard(
+                                    match = match,
+                                    isSaved = match.id in watchlist,
+                                    onToggleWatchlist = {
+                                        vm.toggleWatchlist(match.id)
+                                    }
+                                )
                             }
                         }
                     }
@@ -195,7 +263,7 @@ fun Page3(modifier: Modifier = Modifier, vm: ScheduleViewModel = viewModel())
 }
 
 @Composable
-fun MatchFixtureCard(match: FootballMatch) {
+fun MatchFixtureCard(match: FootballMatch, isSaved : Boolean, onToggleWatchlist: () -> Unit) {
 
     val date = SimpleDateFormat(
         "EEE, dd MMM yyyy",
@@ -233,6 +301,28 @@ fun MatchFixtureCard(match: FootballMatch) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = (-0.8).sp
             )
+            IconButton(
+                onClick = onToggleWatchlist,
+                modifier = Modifier.size(48.dp)
+            )
+            {
+                Icon(
+                    imageVector = if (isSaved)
+                        Icons.Filled.Star
+                    else
+                        Icons.Outlined.Star,
+
+                    contentDescription = if (isSaved)
+                        "Remove from watchlist"
+                    else
+                        "Add to watchlist",
+                    tint = if (isSaved)
+                        Color(0xFFF5C76B)
+                    else
+                        MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
         }
 
         // Teams and kick-off time
